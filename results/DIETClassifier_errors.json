@@ -1,0 +1,37 @@
+[
+  {
+    "text": "I am at 123 Main Street",
+    "entities": [],
+    "predicted_entities": [
+      {
+        "entity": "location",
+        "start": 12,
+        "end": 16,
+        "confidence_entity": 0.7265608906745911,
+        "value": "Main",
+        "extractor": "DIETClassifier"
+      }
+    ]
+  },
+  {
+    "text": "123 Main Street",
+    "entities": [
+      {
+        "start": 0,
+        "end": 15,
+        "value": "123 Main Street",
+        "entity": "location"
+      }
+    ],
+    "predicted_entities": [
+      {
+        "entity": "location",
+        "start": 4,
+        "end": 15,
+        "confidence_entity": 0.6393954157829285,
+        "value": "Main Street",
+        "extractor": "DIETClassifier"
+      }
+    ]
+  }
+]

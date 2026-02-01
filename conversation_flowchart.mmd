@@ -1,0 +1,97 @@
+graph TD
+    Start([User Starts Conversation]) --> Greet{User Intent?}
+    
+    Greet -->|"hi/hello/help"| BotGreet[Bot: Hello! I'm Mansi, AI emergency response assistant]
+    BotGreet --> WaitInput[Wait for User Input]
+    
+    Greet -->|"fire/emergency"| FireDetected[Bot: Confirms Fire Emergency]
+    
+    %% Fire Emergency Flow
+    FireDetected --> AskConfirm[Bot: Are you reporting a fire emergency?]
+    AskConfirm --> UserConfirm{User Response}
+    
+    UserConfirm -->|"Yes/Affirm"| AskLocation[Bot: Please share your current location]
+    UserConfirm -->|"No/Deny"| EndConvo1[Bot: How can I help you?]
+    
+    %% Location Collection
+    AskLocation --> ProvideLocation{User Provides Location?}
+    ProvideLocation -->|"Location Provided"| SaveLocation[Action: Save Location to Slot]
+    ProvideLocation -->|"Invalid/Unclear"| AskLocationAgain[Bot: I need a valid location]
+    AskLocationAgain --> AskLocation
+    
+    SaveLocation --> ConfirmLocation[Bot: ✓ Location recorded]
+    ConfirmLocation --> AskPeople[Bot: How many people are in danger?]
+    
+    %% People Count Collection
+    AskPeople --> ProvidePeople{User Provides Count?}
+    ProvidePeople -->|"Number Given"| SavePeople[Action: Save People Count]
+    ProvidePeople -->|"Invalid"| AskPeopleAgain[Bot: Please specify number]
+    AskPeopleAgain --> AskPeople
+    
+    SavePeople --> ConfirmPeople[Bot: ✓ Number of people recorded]
+    ConfirmPeople --> AskInjuries[Bot: Is anyone injured?<br/>Yes / No / Not sure]
+    
+    %% Injury Assessment
+    AskInjuries --> InjuryResponse{User Response}
+    InjuryResponse -->|"Yes/Affirm"| SaveInjuryYes[Action: Save Injury Status = YES]
+    InjuryResponse -->|"No/Deny"| SaveInjuryNo[Action: Save Injury Status = NO]
+    InjuryResponse -->|"Unsure"| SaveInjuryUnsure[Action: Save Injury Status = UNKNOWN]
+    
+    SaveInjuryYes --> ConfirmInjuryYes[Bot: ✓ Medical assistance prioritized]
+    SaveInjuryNo --> ConfirmInjuryNo[Bot: ✓ No injuries reported]
+    SaveInjuryUnsure --> ConfirmInjuryUnsure[Bot: ✓ Medical team on standby]
+    
+    ConfirmInjuryYes --> AskSpreading[Bot: Is the fire spreading rapidly?]
+    ConfirmInjuryNo --> AskSpreading
+    ConfirmInjuryUnsure --> AskSpreading
+    
+    %% Fire Spreading Assessment
+    AskSpreading --> SpreadingResponse{User Response}
+    SpreadingResponse -->|"Yes/Spreading Fast"| ProcessUrgent[Action: Process Emergency Alert<br/>Priority: URGENT]
+    SpreadingResponse -->|"No/Contained"| ProcessNormal[Action: Process Emergency Alert<br/>Priority: NORMAL]
+    
+    %% Emergency Alert Processing
+    ProcessUrgent --> GenerateID1[Generate Emergency ID]
+    ProcessNormal --> GenerateID2[Generate Emergency ID]
+    
+    GenerateID1 --> DisplaySummary1[Bot: Display Emergency Summary<br/>ID, Location, People, Injuries, Fire Status]
+    GenerateID2 --> DisplaySummary2[Bot: Display Emergency Summary<br/>ID, Location, People, Injuries, Fire Status]
+    
+    DisplaySummary1 --> DispatchUrgent[Bot: 🚨 URGENT ALERT SENT<br/>Fire Dept + Ambulance Dispatched]
+    DisplaySummary2 --> DispatchNormal[Bot: ✅ ALERT SENT<br/>Emergency Services Alerted]
+    
+    DispatchUrgent --> AskEvacuate[Bot: Can you safely evacuate?]
+    DispatchNormal --> AskEvacuate
+    
+    %% Evacuation Assessment
+    AskEvacuate --> EvacuateResponse{User Response}
+    EvacuateResponse -->|"Yes/Safe/Evacuated"| EvacuatedGood[Bot: ✅ Good! You did the right thing]
+    EvacuateResponse -->|"No/Trapped/Cannot"| TrappedInstructions[Bot: 🆘 TRAPPED INSTRUCTIONS<br/>Close doors, seal cracks,<br/>stay low, signal from window]
+    
+    EvacuatedGood --> StaySafe[Bot: Stay 100 feet away<br/>Do NOT re-enter<br/>Wait for responders<br/>ETA: 5-8 minutes]
+    TrappedInstructions --> HelpComing[Bot: 🚒 Fire rescue dispatched NOW<br/>Stay on line<br/>Help is coming]
+    
+    StaySafe --> EndSuccess1[Conversation Complete<br/>Emergency Logged]
+    HelpComing --> EndSuccess2[Conversation Complete<br/>High Priority Alert]
+    
+    %% Fallback Handling
+    WaitInput --> UnknownIntent{Intent Recognized?}
+    UnknownIntent -->|"No"| Fallback[Bot: I didn't understand<br/>Please respond with requested info]
+    Fallback --> WaitInput
+    
+    %% Goodbye Flow
+    Greet -->|"goodbye/bye"| Goodbye[Bot: Stay safe!]
+    Goodbye --> EndConvo2[End Conversation]
+    
+    %% Styling
+    classDef userAction fill:#4A90E2,stroke:#2E5C8A,stroke-width:2px,color:#fff
+    classDef botAction fill:#E24A4A,stroke:#8A2E2E,stroke-width:2px,color:#fff
+    classDef systemAction fill:#50C878,stroke:#2E8A4E,stroke-width:2px,color:#fff
+    classDef decision fill:#F5A623,stroke:#8A5A13,stroke-width:2px,color:#fff
+    classDef endpoint fill:#9013FE,stroke:#5A0A9A,stroke-width:2px,color:#fff
+    
+    class Start,ProvideLocation,ProvidePeople,UserConfirm,InjuryResponse,SpreadingResponse,EvacuateResponse userAction
+    class BotGreet,FireDetected,AskConfirm,AskLocation,ConfirmLocation,AskPeople,ConfirmPeople,AskInjuries,ConfirmInjuryYes,ConfirmInjuryNo,ConfirmInjuryUnsure,AskSpreading,DisplaySummary1,DisplaySummary2,DispatchUrgent,DispatchNormal,AskEvacuate,EvacuatedGood,TrappedInstructions,StaySafe,HelpComing,Fallback,Goodbye,AskLocationAgain,AskPeopleAgain botAction
+    class SaveLocation,SavePeople,SaveInjuryYes,SaveInjuryNo,SaveInjuryUnsure,ProcessUrgent,ProcessNormal,GenerateID1,GenerateID2 systemAction
+    class Greet,UnknownIntent decision
+    class EndConvo1,EndConvo2,EndSuccess1,EndSuccess2 endpoint
